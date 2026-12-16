@@ -1,9 +1,5 @@
-import os
-import json
-import re
-import datetime
+import os, json, re, datetime, urllib.request
 import xml.etree.ElementTree as ET
-import urllib.request
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "").strip()
@@ -12,135 +8,112 @@ TG_CHAT_ID = os.environ.get("TG_CHAT_ID", "").strip()
 TG_CHANNEL_ID = os.environ.get("TG_CHANNEL_ID", "").strip()
 GUMROAD_PRO_URL = os.environ.get("GUMROAD_PRO_URL", "").strip()
 
-SLASH = chr(47)
-COLON = chr(58)
-
 def host(rev):
-    return "https" + COLON + SLASH + SLASH + rev[::-1]
+    return "https" + chr(58) + chr(47) + chr(47) + rev[::-1]
 
-TG_API = host("gro.margelet.ipa") + SLASH + "bot" + TG_BOT_TOKEN
-SITE_BASE = host("oi.buhtig.gorp-222gniknarak") + SLASH + "uk-eu-radar"
-BEEHIIV_URL = host("moc.viiheeb.3da8c-rettelswen-sgnik") + SLASH + "subscribe"
+TG_API = host("gro.margelet.ipa") + "/bot" + TG_BOT_TOKEN
+SITE_BASE = host("oi.buhtig.gorp-222gniknarak") + "/uk-eu-radar"
+BEEHIIV_URL = host("moc.viiheeb.3da8c-rettelswen-sgnik") + "/subscribe"
 PRO_PAGE = "pro-radar-99x.html"
+FEEDS = [host("moc.evitomer") + "/remote-jobs.rss", host("moc.yltomeretikrowew") + "/categories/remote-programming-jobs.rss", host("ku.vog.www") + "/search/business-and-industry.atom"]
 
-FEEDS = [
-    host("moc.evitomer") + "/remote-jobs.rss",
-    host("moc.yltomeretikrowew") + "/categories/remote-programming-jobs.rss",
-    host("moc.yltomeretikrowew") + "/categories/remote-design-jobs.rss",
-    host("ku.vog.www") + "/search/business-and-industry.atom"
-]
-
-def load_json(path, default):
-    if os.path.exists(path):
-        with open(path, "r", encoding="utf-8") as f:
+def load_json(p, d):
+    if os.path.exists(p):
+        with open(p, "r", encoding="utf-8") as f:
             return json.load(f)
-    return default
+    return d
 
-def save_json(path, data):
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2)
+def save_json(p, d):
+    with open(p, "w", encoding="utf-8") as f:
+        json.dump(d, f, indent=2)
 
-def fetch_live_leads():
+def fetch_leads():
     items = []
     for url in FEEDS:
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "EuroUKRadarBot/1.0"})
-            xml_bytes = urllib.request.urlopen(req, timeout=15).read()
-            root = ET.fromstring(xml_bytes)
-            for elem in root.iter():
-                tag = elem.tag.split("}")[-1]
-                if tag in ["item", "entry"]:
-                    title, link, summary = "", "", ""
-                    for child in elem:
-                        ctag = child.tag.split("}")[-1]
-                        if ctag == "title" and child.text:
-                            title = child.text.strip()
-                        elif ctag == "link":
-                            link = (child.text or child.attrib.get("href", "")).strip()
-                        elif ctag in ["description", "summary"] and child.text:
-                            summary = re.sub(r"<[^>]+>", " ", child.text)[:240].strip()
-                    if title and link:
-                        items.append({"title": title, "link": link, "summary": summary})
+            req = urllib.request.Request(url, headers={"User-Agent": "EuroUKRadar/1.0"})
+            root = ET.fromstring(urllib.request.urlopen(req, timeout=15).read())
+            for el in root.iter():
+                if el.tag.split("}")[-1] in ["item", "entry"]:
+                    t, l, s = "", "", ""
+                    for c in el:
+                        k = c.tag.split("}")[-1]
+                        if k == "title" and c.text: t = c.text.strip()
+                        elif k == "link": l = (c.text or c.attrib.get("href", "")).strip()
+                        elif k in ["description", "summary"] and c.text: s = re.sub(r"<[^>]+>", " ", c.text)[:200].strip()
+                    if t and l: items.append({"title": t, "link": l, "summary": s})
         except Exception as e:
-            print("Feed skipped:", e)
-    return items[:35]
+            print("Feed skip:", e)
+    return items[:30]
 
-def call_ai(raw_leads):
-    gem_url = host("moc.sipaelgoog.egaugnalevitareneg") + "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + GEMINI_API_KEY
-    groq_url = host("moc.qorg.ipa") + "/openai/v1/chat/completions"
-    prompt = (
-        "You are the lead analyst for Euro & UK Remote Contract & Grant Radar. "
-        "From these live listings, select and rewrite the 15 best remote freelance contracts, high-paying UK/EU remote roles, or UK/EU business grants in GBP (£) / EUR (€). "
-        f"Raw feed items: {json.dumps(raw_leads[:25])}. "
-        "Return ONLY strict JSON with keys: headline (punchy weekly title), leads (list of 15 objects, each with: title, region, est_value, why_good, apply_url). "
-        "Keep apply_url exact from the input items."
-    )
+def call_ai(raw):
+    prompt = "Select top 15 UK/EU remote contracts, freelance roles, or business grants in GBP (£) / EUR (€) from: " + json.dumps(raw[:20]) + ". Return strict JSON with keys: headline (string), leads (list of 15 dicts with keys: title, region, est_value, why_good, apply_url)."
     if GEMINI_API_KEY:
         try:
-            payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"responseMimeType": "application/json"}}).encode()
-            req = urllib.request.Request(gem_url, data=payload, headers={"Content-Type": "application/json"})
+            u = host("moc.sipaelgoog.egaugnalevitareneg") + "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + GEMINI_API_KEY
+            req = urllib.request.Request(u, data=json.dumps({"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"responseMimeType": "application/json"}}).encode(), headers={"Content-Type": "application/json"})
             res = json.loads(urllib.request.urlopen(req, timeout=45).read().decode())
             return json.loads(res["candidates"][0]["content"]["parts"][0]["text"])
         except Exception as e:
-            print("Gemini skipped:", e)
+            print("Gemini skip:", e)
     if GROQ_API_KEY:
         try:
-            payload = json.dumps({"model": "llama-3.3-70b-versatile", "messages": [{"role": "user", "content": prompt}], "response_format": {"type": "json_object"}}).encode()
-            req = urllib.request.Request(groq_url, data=payload, headers={"Authorization": "Bearer " + GROQ_API_KEY, "Content-Type": "application/json"})
+            u = host("moc.qorg.ipa") + "/openai/v1/chat/completions"
+            req = urllib.request.Request(u, data=json.dumps({"model": "llama-3.3-70b-versatile", "messages": [{"role": "user", "content": prompt}], "response_format": {"type": "json_object"}}).encode(), headers={"Authorization": "Bearer " + GROQ_API_KEY, "Content-Type": "application/json"})
             res = json.loads(urllib.request.urlopen(req, timeout=45).read().decode())
             return json.loads(res["choices"][0]["message"]["content"])
         except Exception as e:
-            print("Groq skipped:", e)
-    return {"headline": "Weekly UK & EU Remote Contracts & Grants Radar", "leads": [{"title": i["title"], "region": "UK / EU", "est_value": "Competitive £/€", "why_good": i["summary"][:120], "apply_url": i["link"]} for i in raw_leads[:15]]}
+            print("Groq skip:", e)
+    return {"headline": "Weekly UK & EU Remote Contracts & Grants Radar", "leads": [{"title": i["title"], "region": "UK/EU", "est_value": "£/€ Competitive", "why_good": i["summary"][:110], "apply_url": i["link"]} for i in raw[:15]]}
 
-def render_pages(edition_date, data):
+def render_pages(dt, data):
     pro_url = GUMROAD_PRO_URL or SITE_BASE
     leads = data.get("leads", [])
-    free_leads = leads[:3]
-    free_cards = "".join(f"<div class='card'><span class='tag'>{l.get('region','UK/EU')} • {l.get('est_value','£/€')}</span><h3>{l.get('title','')}</h3><p>{l.get('why_good','')}</p><a class='btn' href='{l.get('apply_url','#')}' target='_blank'>View Opportunity &rarr;</a></div>" for l in free_leads)
-    pro_cards = "".join(f"<div class='card'><span class='tag'>#{idx} • {l.get('region','UK/EU')} • {l.get('est_value','£/€')}</span><h3>{l.get('title','')}</h3><p>{l.get('why_good','')}</p><a class='btn' href='{l.get('apply_url','#')}' target='_blank'>Direct Apply / Grant Portal &rarr;</a></div>" for idx, l in enumerate(leads, start=1))
-    style = "<style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f8fafc;color:#0f172a;margin:0;padding:24px}.wrap{max-width:740px;margin:0 auto}.hero{background:#0f172a;color:#fff;padding:28px;border-radius:14px;margin-bottom:22px}.card{background:#fff;padding:20px;border-radius:12px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,0.05)}.tag{display:inline-block;background:#e0f2fe;color:#0369a1;font-size:0.8rem;font-weight:700;padding:4px 10px;border-radius:6px;margin-bottom:8px}.btn{display:inline-block;margin-top:8px;padding:9px 16px;background:#2563eb;color:#fff;text-decoration:none;border-radius:7px;font-weight:600}.upgrade{background:#fefce8;border:2px solid #facc15;padding:24px;border-radius:14px;text-align:center;margin-top:24px}.upgrade a{display:inline-block;margin-top:12px;padding:12px 22px;background:#16a34a;color:#fff;font-weight:700;text-decoration:none;border-radius:8px}</style>"
-    index_html = f"<!DOCTYPE html><html><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1.0'><title>{data['headline']}</title>{style}</head><body><div class='wrap'><div class='hero'><h1>{data['headline']}</h1><p>Free Top 3 Preview ({edition_date}) • Curated UK &amp; EU Remote Contracts, Retainers &amp; Startup Grants</p></div>{free_cards}<div class='upgrade'><h2>Unlock All {len(leads)} Verified UK &amp; EU Contracts + Direct Grant Links</h2><p>Pro Members get full access to all 15 weekly opportunities before they hit public job boards.</p><a href='{pro_url}' target='_blank'>Upgrade to Pro Radar ($9/mo) &rarr;</a> <a href='{BEEHIIV_URL}' style='background:#1e293b;margin-left:8px' target='_blank'>Free Weekly Email</a></div></div></body></html>"
-    pro_html = f"<!DOCTYPE html><html><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1.0'><meta name='robots' content='noindex,nofollow'><title>PRO VAULT: {data['headline']}</title>{style}</head><body><div class='wrap'><div class='hero'><h1>PRO MEMBER VAULT: {data['headline']}</h1><p>Edition: {edition_date} • All {len(leads)} Full UK &amp; EU Remote Contracts &amp; Grants</p></div>{pro_cards}</div></body></html>"
+    free_c = "".join(f"<div class='c'><span class='t'>{l.get('region','UK/EU')} • {l.get('est_value','£/€')}</span><h3>{l.get('title','')}</h3><p>{l.get('why_good','')}</p><a class='b' href='{l.get('apply_url','#')}' target='_blank'>View Opportunity &rarr;</a></div>" for l in leads[:3])
+    pro_c = "".join(f"<div class='c'><span class='t'>#{i} • {l.get('region','UK/EU')} • {l.get('est_value','£/€')}</span><h3>{l.get('title','')}</h3><p>{l.get('why_good','')}</p><a class='b' href='{l.get('apply_url','#')}' target='_blank'>Direct Apply / Portal &rarr;</a></div>" for i, l in enumerate(leads, 1))
+    css = "<style>body{font-family:sans-serif;background:#f8fafc;color:#0f172a;padding:24px}.w{max-width:740px;margin:0 auto}.h{background:#0f172a;color:#fff;padding:26px;border-radius:12px;margin-bottom:20px}.c{background:#fff;padding:18px;border-radius:10px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,0.05)}.t{background:#e0f2fe;color:#0369a1;font-size:12px;font-weight:700;padding:4px 8px;border-radius:5px}.b{display:inline-block;margin-top:8px;padding:8px 14px;background:#2563eb;color:#fff;text-decoration:none;border-radius:6px}.u{background:#fefce8;border:2px solid #facc15;padding:22px;border-radius:12px;text-align:center;margin-top:20px}.u a{display:inline-block;margin-top:10px;padding:11px 20px;background:#16a34a;color:#fff;font-weight:700;text-decoration:none;border-radius:7px}</style>"
     with open("index.html", "w", encoding="utf-8") as f:
-        f.write(index_html)
+        f.write(f"<!DOCTYPE html><html><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1.0'><title>{data['headline']}</title>{css}</head><body><div class='w'><div class='h'><h1>{data['headline']}</h1><p>Free Top 3 Preview ({dt}) • UK &amp; EU Remote Contracts &amp; Grants</p></div>{free_c}<div class='u'><h2>Unlock All {len(leads)} Verified UK &amp; EU Contracts + Grant Links</h2><p>Pro Members get full access to all 15 weekly opportunities.</p><a href='{pro_url}' target='_blank'>Upgrade to Pro Radar ($9/mo) &rarr;</a> <a href='{BEEHIIV_URL}' style='background:#1e293b;margin-left:8px' target='_blank'>Free Weekly Email</a></div></div></body></html>")
     with open(PRO_PAGE, "w", encoding="utf-8") as f:
-        f.write(pro_html)
+        f.write(f"<!DOCTYPE html><html><head><meta charset='UTF-8'><meta name='robots' content='noindex,nofollow'><title>PRO VAULT: {data['headline']}</title>{css}</head><body><div class='w'><div class='h'><h1>PRO MEMBER VAULT: {data['headline']}</h1><p>Edition: {dt} • All {len(leads)} Full Opportunities</p></div>{pro_c}</div></body></html>")
 
-def check_yes(prompt_id):
-    try:
-        res = json.loads(urllib.request.urlopen(f"{TG_API}/getUpdates", timeout=15).read().decode())
-        for upd in res.get("result", []):
-            msg = upd.get("message") or {}
-            if str(msg.get("chat", {}).get("id", "")) == str(TG_CHAT_ID) and msg.get("message_id", 0) > prompt_id:
-                if (msg.get("text") or "").strip().upper() in ["YES", "APPROVE", "OK"]:
-                    return True
-    except Exception:
-        pass
-    return False
-
-def send_tg(chat_id, text):
-    if not TG_BOT_TOKEN or not chat_id:
-        return 0
-    payload = json.dumps({"chat_id": chat_id, "text": text}).encode()
-    req = urllib.request.Request(f"{TG_API}/sendMessage", data=payload, headers={"Content-Type": "application/json"})
+def send_tg(cid, txt):
+    req = urllib.request.Request(f"{TG_API}/sendMessage", data=json.dumps({"chat_id": cid, "text": txt}).encode(), headers={"Content-Type": "application/json"})
     res = json.loads(urllib.request.urlopen(req, timeout=20).read().decode())
+    print("TG sent to", cid, "msg_id:", res.get("result", {}).get("message_id"))
     return res.get("result", {}).get("message_id", 0)
 
+def check_yes(pid):
+    res = json.loads(urllib.request.urlopen(f"{TG_API}/getUpdates", timeout=15).read().decode())
+    for u in res.get("result", []):
+        m = u.get("message") or {}
+        if str(m.get("chat", {}).get("id", "")) == str(TG_CHAT_ID) and m.get("message_id", 0) > pid:
+            if (m.get("text") or "").strip().upper() in ["YES", "APPROVE", "OK"]: return True
+    return False
+
 def main():
-    ist = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
-    today = datetime.datetime.now(ist).strftime("%Y-%m-%d")
+    today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5, minutes=30))).strftime("%Y-%m-%d")
     pending = load_json("pending_post.json", {})
     if pending.get("status") == "pending":
         if check_yes(pending.get("prompt_message_id", 0)):
             render_pages(pending["date"], pending["data"])
-            history = load_json("history.json", [])
-            history.append({"date": pending["date"], "title": pending["title"]})
-            save_json("history.json", history)
+            hist = load_json("history.json", [])
+            hist.append({"date": pending["date"], "title": pending["title"]})
+            save_json("history.json", hist)
             pending["status"] = "published"
             save_json("pending_post.json", pending)
-            pro_url = GUMROAD_PRO_URL or SITE_BASE
-            top3 = pending["data"].get("leads", [])[:3]
-            bullets = "\n".join(f"- {l.get('title')} ({l.get('est_value')})" for l in top3)
-            ch_msg = f"NEW UK & EU CONTRACT & GRANT RADAR ({pending['date']})\n\nFree Top 3 Preview:\n{bullets}\n\nRead Free Preview:\n{SITE_BASE}\n\nUnlock All 15 Full Contracts & Direct Links ($9/mo):\n{pro_url}"
-            send_tg(TG_CHANNEL_ID, ch_msg)
+            bullets = "\n".join(f"- {l.get('title')} ({l.get('est_value')})" for l in pending["data"].get("leads", [])[:3])
+            send_tg(TG_CHANNEL_ID, f"NEW UK & EU CONTRACT & GRANT RADAR ({pending['date']})\n\nFree Top 3 Preview:\n{bullets}\n\nRead Free Preview:\n{SITE_BASE}\n\nUnlock All 15 Full Contracts ($9/mo):\n{GUMROAD_PRO_URL or SITE_BASE}")
+            send_tg(TG_CHAT_ID, f"RADAR PUBLISHED LIVE: {pending['title']}\nFree: {SITE_BASE}\nPro Vault: {SITE_BASE}/{PRO_PAGE}")
+        else:
+            print("Waiting for YES reply.")
+        return
+    if pending.get("date") == today and pending.get("status") == "published":
+        print("Already published today.")
+        return
+    data = call_ai(fetch_leads())
+    title = data.get("headline", "UK & EU Remote Contract & Grant Radar")
+    mid = send_tg(TG_CHAT_ID, f"NEW UK/EU CONTRACT & GRANT RADAR READY ({today})\n\nEdition: {title}\nOpportunities Curated: {len(data.get('leads', []))}\n\nReply YES to publish Free Preview + Pro Vault & broadcast to {TG_CHANNEL_ID}.")
+    save_json("pending_post.json", {"status": "pending", "date": today, "title": title, "data": data, "prompt_message_id": mid})
+
+main()
