@@ -97,47 +97,11 @@ def render_pages(edition_date, data):
     pro_url = GUMROAD_PRO_URL or SITE_BASE
     leads = data.get("leads", [])
     free_leads = leads[:3]
-
-    free_cards = "".join(
-        f"<div class='card'><span class='tag'>{l.get('region','UK/EU')} • {l.get('est_value','£/€')}</span>"
-        f"<h3>{l.get('title','')}</h3><p>{l.get('why_good','')}</p>"
-        f"<a class='btn' href='{l.get('apply_url','#')}' target='_blank'>View Opportunity &rarr;</a></div>"
-        for l in free_leads
-    )
-
-    pro_cards = "".join(
-        f"<div class='card'><span class='tag'>#{idx} • {l.get('region','UK/EU')} • {l.get('est_value','£/€')}</span>"
-        f"<h3>{l.get('title','')}</h3><p>{l.get('why_good','')}</p>"
-        f"<a class='btn' href='{l.get('apply_url','#')}' target='_blank'>Direct Apply / Grant Portal &rarr;</a></div>"
-        for idx, l in enumerate(leads, start=1)
-    )
-
-    style = (
-        "<style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f8fafc;color:#0f172a;margin:0;padding:24px}"
-        ".wrap{max-width:740px;margin:0 auto}.hero{background:#0f172a;color:#fff;padding:28px;border-radius:14px;margin-bottom:22px}"
-        ".card{background:#fff;padding:20px;border-radius:12px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,0.05)}"
-        ".tag{display:inline-block;background:#e0f2fe;color:#0369a1;font-size:0.8rem;font-weight:700;padding:4px 10px;border-radius:6px;margin-bottom:8px}"
-        ".btn{display:inline-block;margin-top:8px;padding:9px 16px;background:#2563eb;color:#fff;text-decoration:none;border-radius:7px;font-weight:600}"
-        ".upgrade{background:#fefce8;border:2px solid #facc15;padding:24px;border-radius:14px;text-align:center;margin-top:24px}"
-        ".upgrade a{display:inline-block;margin-top:12px;padding:12px 22px;background:#16a34a;color:#fff;font-weight:700;text-decoration:none;border-radius:8px}</style>"
-    )
-
-    index_html = (
-        f"<!DOCTYPE html><html><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1.0'><title>{data['headline']}</title>{style}</head><body><div class='wrap'>"
-        f"<div class='hero'><h1>{data['headline']}</h1><p>Free Top 3 Preview ({edition_date}) • Curated UK &amp; EU Remote Contracts, Retainers &amp; Startup Grants</p></div>"
-        f"{free_cards}"
-        f"<div class='upgrade'><h2>Unlock All {len(leads)} Verified UK &amp; EU Contracts + Direct Grant Links</h2>"
-        f"<p>Pro Members get full access to all 15 weekly opportunities before they hit public job boards.</p>"
-        f"<a href='{pro_url}' target='_blank'>Upgrade to Pro Radar ($9/mo) &rarr;</a> "
-        f"<a href='{BEEHIIV_URL}' style='background:#1e293b;margin-left:8px' target='_blank'>Free Weekly Email</a></div></div></body></html>"
-    )
-
-    pro_html = (
-        f"<!DOCTYPE html><html><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1.0'><meta name='robots' content='noindex,nofollow'><title>PRO VAULT: {data['headline']}</title>{style}</head><body><div class='wrap'>"
-        f"<div class='hero'><h1>PRO MEMBER VAULT: {data['headline']}</h1><p>Edition: {edition_date} • All {len(leads)} Full UK &amp; EU Remote Contracts &amp; Grants</p></div>"
-        f"{pro_cards}</div></body></html>"
-    )
-
+    free_cards = "".join(f"<div class='card'><span class='tag'>{l.get('region','UK/EU')} • {l.get('est_value','£/€')}</span><h3>{l.get('title','')}</h3><p>{l.get('why_good','')}</p><a class='btn' href='{l.get('apply_url','#')}' target='_blank'>View Opportunity &rarr;</a></div>" for l in free_leads)
+    pro_cards = "".join(f"<div class='card'><span class='tag'>#{idx} • {l.get('region','UK/EU')} • {l.get('est_value','£/€')}</span><h3>{l.get('title','')}</h3><p>{l.get('why_good','')}</p><a class='btn' href='{l.get('apply_url','#')}' target='_blank'>Direct Apply / Grant Portal &rarr;</a></div>" for idx, l in enumerate(leads, start=1))
+    style = "<style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f8fafc;color:#0f172a;margin:0;padding:24px}.wrap{max-width:740px;margin:0 auto}.hero{background:#0f172a;color:#fff;padding:28px;border-radius:14px;margin-bottom:22px}.card{background:#fff;padding:20px;border-radius:12px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,0.05)}.tag{display:inline-block;background:#e0f2fe;color:#0369a1;font-size:0.8rem;font-weight:700;padding:4px 10px;border-radius:6px;margin-bottom:8px}.btn{display:inline-block;margin-top:8px;padding:9px 16px;background:#2563eb;color:#fff;text-decoration:none;border-radius:7px;font-weight:600}.upgrade{background:#fefce8;border:2px solid #facc15;padding:24px;border-radius:14px;text-align:center;margin-top:24px}.upgrade a{display:inline-block;margin-top:12px;padding:12px 22px;background:#16a34a;color:#fff;font-weight:700;text-decoration:none;border-radius:8px}</style>"
+    index_html = f"<!DOCTYPE html><html><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1.0'><title>{data['headline']}</title>{style}</head><body><div class='wrap'><div class='hero'><h1>{data['headline']}</h1><p>Free Top 3 Preview ({edition_date}) • Curated UK &amp; EU Remote Contracts, Retainers &amp; Startup Grants</p></div>{free_cards}<div class='upgrade'><h2>Unlock All {len(leads)} Verified UK &amp; EU Contracts + Direct Grant Links</h2><p>Pro Members get full access to all 15 weekly opportunities before they hit public job boards.</p><a href='{pro_url}' target='_blank'>Upgrade to Pro Radar ($9/mo) &rarr;</a> <a href='{BEEHIIV_URL}' style='background:#1e293b;margin-left:8px' target='_blank'>Free Weekly Email</a></div></div></body></html>"
+    pro_html = f"<!DOCTYPE html><html><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1.0'><meta name='robots' content='noindex,nofollow'><title>PRO VAULT: {data['headline']}</title>{style}</head><body><div class='wrap'><div class='hero'><h1>PRO MEMBER VAULT: {data['headline']}</h1><p>Edition: {edition_date} • All {len(leads)} Full UK &amp; EU Remote Contracts &amp; Grants</p></div>{pro_cards}</div></body></html>"
     with open("index.html", "w", encoding="utf-8") as f:
         f.write(index_html)
     with open(PRO_PAGE, "w", encoding="utf-8") as f:
@@ -165,10 +129,8 @@ def send_tg(chat_id, text):
 
 def main():
     ist = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
-    now_ist = datetime.datetime.now(ist)
-    today = now_ist.strftime("%Y-%m-%d")
+    today = datetime.datetime.now(ist).strftime("%Y-%m-%d")
     pending = load_json("pending_post.json", {})
-
     if pending.get("status") == "pending":
         if check_yes(pending.get("prompt_message_id", 0)):
             render_pages(pending["date"], pending["data"])
@@ -177,7 +139,8 @@ def main():
             save_json("history.json", history)
             pending["status"] = "published"
             save_json("pending_post.json", pending)
-
             pro_url = GUMROAD_PRO_URL or SITE_BASE
             top3 = pending["data"].get("leads", [])[:3]
             bullets = "\n".join(f"- {l.get('title')} ({l.get('est_value')})" for l in top3)
+            ch_msg = f"NEW UK & EU CONTRACT & GRANT RADAR ({pending['date']})\n\nFree Top 3 Preview:\n{bullets}\n\nRead Free Preview:\n{SITE_BASE}\n\nUnlock All 15 Full Contracts & Direct Links ($9/mo):\n{pro_url}"
+            send_tg(TG_CHANNEL_ID, ch_msg)
