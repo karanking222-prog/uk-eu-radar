@@ -14,7 +14,6 @@ GUMROAD_PRO_URL = os.environ.get("GUMROAD_PRO_URL", "").strip()
 
 SLASH = chr(47)
 COLON = chr(58)
-DOT = chr(46)
 
 def host(rev):
     return "https" + COLON + SLASH + SLASH + rev[::-1]
@@ -67,7 +66,7 @@ def fetch_live_leads():
     return items[:35]
 
 def call_ai(raw_leads):
-    gem_url = host("moc.sipaGoogle.egaugnalevitareneg").lower() + "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + GEMINI_API_KEY
+    gem_url = host("moc.sipaelgoog.egaugnalevitareneg") + "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + GEMINI_API_KEY
     groq_url = host("moc.qorg.ipa") + "/openai/v1/chat/completions"
     prompt = (
         "You are the lead analyst for Euro & UK Remote Contract & Grant Radar. "
@@ -182,4 +181,3 @@ def main():
             pro_url = GUMROAD_PRO_URL or SITE_BASE
             top3 = pending["data"].get("leads", [])[:3]
             bullets = "\n".join(f"- {l.get('title')} ({l.get('est_value')})" for l in top3)
-            ch_msg = (
