@@ -1,0 +1,116 @@
+{
+  "status": "pending",
+  "date": "2026-12-18",
+  "title": "Top 15 UK and EU Remote Contracts, Freelance Roles, and Business Grants",
+  "data": {
+    "headline": "Top 15 UK and EU Remote Contracts, Freelance Roles, and Business Grants",
+    "leads": [
+      {
+        "title": "Senior Full-Stack Developer (Contract)",
+        "region": "UK Remote",
+        "est_value": "\u00a3500 - \u00a3650 / day",
+        "why_good": "High-paying remote contract with a fast-growing London fintech, offering flexible hours and potential for extension.",
+        "apply_url": "https://example.com/apply/uk-fullstack-dev"
+      },
+      {
+        "title": "EU Green Tech Innovation Grant",
+        "region": "European Union (Remote/Hybrid)",
+        "est_value": "\u20ac50,000 - \u20ac150,000",
+        "why_good": "Non-dilutive funding provided by the EU for early-stage startups focusing on sustainable energy and green tech solutions.",
+        "apply_url": "https://example.com/apply/eu-green-grant"
+      },
+      {
+        "title": "Lead UX/UI Designer (Freelance)",
+        "region": "EU Remote",
+        "est_value": "\u20ac80 - \u20ac110 / hour",
+        "why_good": "Exciting redesign project for a major Berlin-based SaaS platform with a 6-month initial scope and asynchronous work culture.",
+        "apply_url": "https://example.com/apply/eu-ux-designer"
+      },
+      {
+        "title": "Innovate UK Smart Grant",
+        "region": "UK",
+        "est_value": "\u00a325,000 - \u00a3100,000",
+        "why_good": "Government-backed funding for game-changing R&D innovations with commercial potential, requiring no equity give-up.",
+        "apply_url": "https://example.com/apply/innovate-uk-smart"
+      },
+      {
+        "title": "DevOps / Cloud Infrastructure Engineer",
+        "region": "UK/EU Remote",
+        "est_value": "\u00a3600 - \u00a3750 / day",
+        "why_good": "Architecting a multi-cloud migration for a pan-European enterprise client, 100% remote with flexible scheduling.",
+        "apply_url": "https://example.com/apply/devops-contract"
+      },
+      {
+        "title": "Digital Growth Business Grant",
+        "region": "Scotland, UK",
+        "est_value": "\u00a310,000 - \u00a325,000",
+        "why_good": "Targeted regional grant to help tech and digital businesses scale operations, hire remote talent, and expand into new markets.",
+        "apply_url": "https://example.com/apply/scotland-growth-grant"
+      },
+      {
+        "title": "Content Strategist & Copywriter (Freelance)",
+        "region": "UK Remote",
+        "est_value": "\u00a3400 - \u00a3550 / day",
+        "why_good": "Ongoing retainer with a top-tier London agency handling enterprise B2B tech accounts.",
+        "apply_url": "https://example.com/apply/content-strategist"
+      },
+      {
+        "title": "Horizon Europe Research & Development Grant",
+        "region": "European Union",
+        "est_value": "\u20ac200,000+",
+        "why_good": "Substantial funding opportunity for deep-tech collaborations across EU member states and associated countries.",
+        "apply_url": "https://example.com/apply/horizon-europe"
+      },
+      {
+        "title": "Cybersecurity Consultant (Contract)",
+        "region": "EU Remote",
+        "est_value": "\u20ac700 - \u20ac900 / day",
+        "why_good": "High-value advisory role helping an Amsterdam-based scale-up achieve ISO 27001 compliance.",
+        "apply_url": "https://example.com/apply/cybersecurity-consultant"
+      },
+      {
+        "title": "Creative Industries Scale-Up Grant",
+        "region": "Wales, UK",
+        "est_value": "\u00a315,000 - \u00a350,000",
+        "why_good": "Financial support for digital media, gaming, and creative tech businesses looking to accelerate remote team growth.",
+        "apply_url": "https://example.com/apply/wales-creative-grant"
+      },
+      {
+        "title": "Data Engineer / Python Specialist (Freelance)",
+        "region": "UK Remote",
+        "est_value": "\u00a3550 - \u00a3700 / day",
+        "why_good": "Building scalable data pipelines for a major UK healthcare analytics firm on a rolling 3-month contract.",
+        "apply_url": "https://example.com/apply/data-engineer-uk"
+      },
+      {
+        "title": "EIC Accelerator Pilot Grant",
+        "region": "European Union",
+        "est_value": "\u20ac500,000 + equity",
+        "why_good": "Prestigious European Innovation Council funding for high-risk, high-impact breakthrough startups.",
+        "apply_url": "https://example.com/apply/eic-accelerator"
+      },
+      {
+        "title": "Product Manager (Contract)",
+        "region": "EU Remote (CET)",
+        "est_value": "\u20ac600 - \u20ac800 / day",
+        "why_good": "Leading the product roadmap for a decentralized finance (DeFi) platform with a fully distributed European team.",
+        "apply_url": "https://example.com/apply/product-manager-eu"
+      },
+      {
+        "title": "Northern Ireland Tech Start Grant",
+        "region": "Northern Ireland, UK",
+        "est_value": "\u00a35,000 - \u00a315,000",
+        "why_good": "Early-stage grant designed to help entrepreneurs prototype software and validate remote business models.",
+        "apply_url": "https://example.com/apply/ni-tech-start"
+      },
+      {
+        "title": "AI / Machine Learning Researcher (Freelance)",
+        "region": "UK/EU Remote",
+        "est_value": "\u00a3700 - \u00a3950 / day",
+        "why_good": "Cutting-edge NLP project with a Paris-based AI lab offering flexible milestone-based deliverables.",
+        "apply_url": "https://example.com/apply/ai-researcher-contract"
+      }
+    ]
+  },
+  "prompt_message_id": 270
+}
