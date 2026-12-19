@@ -20,6 +20,17 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Check IST schedule window (01:30 PM IST)
+        id: time_gate
+        run: |
+          IST_HOUR=$(TZ='Asia/Kolkata' date +%H)
+          echo "Current IST Hour: $IST_HOUR"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$IST_HOUR" -ge 13 ]; then
+            echo "can_generate=true" >> $GITHUB_OUTPUT
+          else
+            echo "can_generate=false" >> $GITHUB_OUTPUT
+          fi
+
       - name: Run Radar Agent
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -28,6 +39,7 @@ jobs:
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
           TG_CHANNEL_ID: ${{ secrets.TG_CHANNEL_ID }}
           GUMROAD_PRO_URL: ${{ secrets.GUMROAD_PRO_URL }}
+          CAN_GENERATE: ${{ steps.time_gate.outputs.can_generate }}
         run: python radar_daily.py
 
       - name: Commit and push updates
